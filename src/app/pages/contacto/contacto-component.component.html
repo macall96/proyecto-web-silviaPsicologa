@@ -14,11 +14,13 @@
 
     <section class="content-box" aria-labelledby="form-title">
       <h2 id="form-title">Cuéntame cómo puedo ayudarte</h2>
-      <p>Para probar el formulario, puedes rellenarlo con datos ficticios.</p>
+      @if (emailEnabled) {
+        <p>Déjame tus datos y me pondré en contacto contigo por correo.</p>
+      }
       <p class="field-help">Los campos marcados con * son obligatorios.</p>
 
-      <form #formElement [formGroup]="contactForm" (ngSubmit)="simulateSend(formElement)" (input)="simulationComplete = false" novalidate>
-        <fieldset class="form-fields">
+      <form #formElement [formGroup]="contactForm" (ngSubmit)="send(formElement)" (input)="submission = 'idle'" novalidate>
+        <fieldset class="form-fields" [disabled]="submission === 'sending'">
           <div class="name-fields">
             <div class="field">
               <label for="contact-name">Nombre *</label>
@@ -71,11 +73,18 @@
         @if (submitted && contactForm.invalid) {
           <p class="form-message form-error" role="alert">Completa los campos obligatorios y revisa que el correo sea válido.</p>
         }
-        @if (simulationComplete) {
-          <p class="form-message form-success" role="status">Envío simulado correctamente. Esta demostración no envía correos.</p>
+        @if (submission === 'success') {
+          <p class="form-message form-success" role="status">
+            {{ emailEnabled ? 'He recibido tu solicitud. Me pondré en contacto contigo por correo.' : 'Envío simulado correctamente.' }}
+          </p>
+        }
+        @if (submission === 'error') {
+          <p class="form-message form-error" role="alert">No se ha podido enviar tu solicitud. Inténtalo de nuevo o contacta conmigo a través de Doctoralia.</p>
         }
 
-        <button type="submit" class="rounded-button">Enviar solicitud</button>
+        <button type="submit" class="rounded-button" [disabled]="submission === 'sending'">
+          {{ submission === 'sending' ? 'Enviando…' : 'Enviar solicitud' }}
+        </button>
       </form>
     </section>
 

@@ -1,5 +1,8 @@
+import { HttpClient } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+import { sendContactEmail } from '../../contact-delivery';
 
 @Component({
   selector: 'app-contacto-component',
@@ -9,6 +12,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
   styleUrl: './contacto-component.component.scss'
 })
 export class ContactoComponent {
+  private readonly http = inject(HttpClient);
   private readonly formBuilder = inject(FormBuilder).nonNullable;
   private readonly hasText = Validators.pattern(/\S/);
 
@@ -28,11 +32,14 @@ export class ContactoComponent {
     { value: 'actual', label: 'Estoy haciendo terapia actualmente' }
   ];
 
+  readonly emailEnabled = sendContactEmail;
   submitted = false;
-  simulationComplete = false;
+  submission: 'idle' | 'sending' | 'success' | 'error' = 'idle';
 
-  simulateSend(formElement: HTMLFormElement): void {
-    this.simulationComplete = false;
+  async send(formElement: HTMLFormElement): Promise<void> {
+    if (this.submission === 'sending') return;
+
+    this.submission = 'idle';
     this.submitted = true;
 
     if (this.contactForm.invalid) {
@@ -40,8 +47,27 @@ export class ContactoComponent {
       return;
     }
 
+    if (this.emailEnabled) {
+      this.submission = 'sending';
+
+      try {
+        const response = await firstValueFrom(this.http.post<{ delivery: string }>(
+          'api/contacto.php',
+          this.contactForm.getRawValue()
+        ));
+
+        if (response.delivery !== 'sent') {
+          this.submission = 'error';
+          return;
+        }
+      } catch {
+        this.submission = 'error';
+        return;
+      }
+    }
+
     this.contactForm.reset();
     this.submitted = false;
-    this.simulationComplete = true;
+    this.submission = 'success';
   }
 }

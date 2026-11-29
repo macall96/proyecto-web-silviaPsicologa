@@ -11,8 +11,18 @@
 npm-debug.log
 yarn-error.log
 
-# Local mail server for the future Hostinger deployment
-/server/
+# Track the mail server source and leave local configuration and dependencies out.
+/server/*
+!/server/public/
+!/server/contact-mail/
+/server/public/*
+!/server/public/api/
+/server/public/api/*
+!/server/public/api/contacto.php
+/server/contact-mail/*
+!/server/contact-mail/composer.json
+!/server/contact-mail/composer.lock
+!/server/contact-mail/config.example.php
 
 # IDEs and editors
 .idea/

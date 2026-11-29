@@ -1,0 +1,8 @@
+{
+  "require": {
+    "php": ">=8.2",
+    "ext-mbstring": "*",
+    "ext-openssl": "*",
+    "phpmailer/phpmailer": "^7.0"
+  }
+}

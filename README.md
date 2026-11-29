@@ -10,6 +10,24 @@ Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The appli
 
 El formulario de la demostración valida los campos obligatorios y muestra una confirmación de envío simulado. El motivo de consulta es opcional. Puedes probarlo con datos ficticios en `/contacto` después de ejecutar `npm start`.
 
+## Hostinger
+
+La configuración `hostinger` activa el envío real del formulario. Se combina con la compilación de producción para preparar la versión del dominio principal.
+
+```powershell
+npm run build -- --configuration production,hostinger --output-path dist/hostinger-build
+```
+
+Instala PHPMailer con Composer desde la raíz del proyecto.
+
+```powershell
+composer install --working-dir=server/contact-mail --no-dev
+```
+
+Para preparar el paquete de publicación, reúne el contenido de `dist/hostinger-build/browser` y `server/public` en `public_html`. Coloca `vendor` y `config.example.php` de `server/contact-mail` en una carpeta privada `contact-mail` al mismo nivel que `public_html`. Crea allí `config.php` a partir de `config.example.php` y añade la configuración SMTP de un remitente autorizado. Guarda ese archivo fuera de `public_html` y del repositorio. El formulario publicado envía las solicitudes a `psicosilviaht@gmail.com`.
+
+Al copiar la aplicación a `public_html`, conserva el `.htaccess` existente para que sigan funcionando las rutas de Angular.
+
 ## GitHub Pages
 
 La demostración se publica desde `main` y la carpeta `/docs`. Para regenerar esa carpeta en PowerShell, ejecuta estos comandos desde la raíz del proyecto tras instalar las dependencias de npm.

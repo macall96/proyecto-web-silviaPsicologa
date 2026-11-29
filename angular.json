@@ -59,6 +59,14 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "hostinger": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/contact-delivery.ts",
+                  "with": "src/app/contact-delivery.hostinger.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
